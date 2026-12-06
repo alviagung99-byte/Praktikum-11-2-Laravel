@@ -6,6 +6,7 @@ use App\Modules\SmartEdu\Shared\Models\MapelUpload;
 use App\Modules\SmartEdu\Shared\Models\SmartEduUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 
 class StaffTuService
 {
@@ -24,7 +25,9 @@ class StaffTuService
 
     public function pengguna()
     {
-        return view('smartedu-staff-tu::pengguna', ['pengguna' => SmartEduUser::all()]);
+        return Inertia::render('StaffTu/Pengguna', [
+            'pengguna' => SmartEduUser::all(),
+        ]);
     }
 
     public function createPengguna()
@@ -34,7 +37,7 @@ class StaffTuService
 
     public function storePengguna(Request $request)
     {
-        $validated = $request->validate($this->userRules());
+        $validated = $request->validate($this->userRules(true));
         $users = SmartEduUser::all();
         $duplicate = collect($users)->contains(
             fn ($user) => strtolower($user['email']) === strtolower($validated['email'])
@@ -62,7 +65,7 @@ class StaffTuService
 
     public function updatePengguna(Request $request, string $id)
     {
-        $validated = $request->validate($this->userRules());
+        $validated = $request->validate($this->userRules(false));
         $users = SmartEduUser::all();
         $targetIndex = collect($users)->search(fn ($user) => $user['id'] === $id);
 
@@ -78,6 +81,10 @@ class StaffTuService
             return back()->withErrors(['email' => 'ID atau email sudah digunakan oleh pengguna lain.'])->withInput();
         }
 
+        if (blank($validated['password'])) {
+            $validated['password'] = $users[$targetIndex]['password'] ?? '';
+        }
+
         $validated['email'] = strtolower($validated['email']);
         SmartEduUser::update($id, $validated);
 
@@ -91,13 +98,13 @@ class StaffTuService
         return redirect()->route('staff-tu.pengguna')->with('success', 'Pengguna berhasil dihapus.');
     }
 
-    private function userRules(): array
+    private function userRules(bool $passwordRequired): array
     {
         return [
             'id' => ['required', 'string', 'max:20'],
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:100'],
-            'password' => ['required', 'string', 'min:4'],
+            'password' => [$passwordRequired ? 'required' : 'nullable', 'string', 'min:4'],
             'role' => ['required', 'in:Staff TU,Guru,Siswa,Orang Tua'],
         ];
     }

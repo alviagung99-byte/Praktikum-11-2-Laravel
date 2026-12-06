@@ -27,16 +27,7 @@ class EnsureSmartEduAuthenticated
         );
 
         if (!empty($allowedRoles) && !in_array($userRole, $allowedRoles, true)) {
-            $redirectMap = [
-                'staff-tu' => 'staff-tu.dashboard',
-                'guru' => 'guru.dashboard',
-                'siswa' => 'siswa.dashboard',
-                'orang-tua' => 'orang-tua.dashboard',
-            ];
-
-            $targetRoute = $redirectMap[$userRole] ?? 'login';
-
-            return redirect()->route($targetRoute)->with('error', 'Akses tidak diizinkan untuk role ini.');
+            abort(403, 'Akses tidak diizinkan untuk role ini.');
         }
 
         return $next($request);

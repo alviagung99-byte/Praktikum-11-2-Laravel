@@ -69,6 +69,8 @@ class AuthService
     public function logout()
     {
         session()->forget('smartedu_user');
+        session()->invalidate();
+        session()->regenerateToken();
 
         return redirect()->route('login');
     }

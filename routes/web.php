@@ -22,7 +22,7 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Dashboard & fitur per role
-Route::middleware('smartedu.auth:staff-tu')->group(function () {
+Route::middleware(['smartedu.auth:staff-tu', 'role:staff-tu'])->group(function () {
     Route::get('/staff-tu/dashboard', [StaffTuController::class, 'staffDashboard'])->name('staff-tu.dashboard');
 
     // Staff TU — Manajemen Pengguna
@@ -45,11 +45,11 @@ Route::middleware('smartedu.auth:staff-tu')->group(function () {
     Route::delete('/staff-tu/mapel/{id}/ajax', [StaffTuController::class, 'ajaxDeleteMapel'])->name('staff-tu.mapel.ajax.delete');
 });
 
-Route::middleware('smartedu.auth:guru')->group(function () {
+Route::middleware(['smartedu.auth:guru', 'role:guru'])->group(function () {
     Route::get('/guru/dashboard', [GuruController::class, 'guruDashboard'])->name('guru.dashboard');
 });
 
-Route::middleware('smartedu.auth:siswa')->group(function () {
+Route::middleware(['smartedu.auth:siswa', 'role:siswa'])->group(function () {
     Route::get('/siswa/dashboard', [SiswaController::class, 'siswaDashboard'])->name('siswa.dashboard');
 
     // Siswa — Materi
@@ -61,7 +61,7 @@ Route::middleware('smartedu.auth:siswa')->group(function () {
     Route::get('/siswa/latihan/{kodeMateri}', [SiswaController::class, 'detailLatihan'])->name('siswa.latihan.detail');
 });
 
-Route::middleware('smartedu.auth:orang-tua')->group(function () {
+Route::middleware(['smartedu.auth:orang-tua', 'role:orang-tua'])->group(function () {
     Route::get('/orang-tua/dashboard', [OrangTuaController::class, 'orangTuaDashboard'])->name('orang-tua.dashboard');
 });
 

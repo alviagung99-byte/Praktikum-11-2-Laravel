@@ -2,6 +2,8 @@
 
 namespace App\Modules\SmartEdu\Guru\Services;
 
+use Inertia\Inertia;
+
 class GuruService
 {
     public function guruDashboard()
@@ -14,6 +16,6 @@ class GuruService
             'total_soal' => 25,
         ];
 
-        return view('smartedu-guru::dashboard', compact('data'));
+        return Inertia::render('Guru/Dashboard', ['data' => $data]);
     }
 }
