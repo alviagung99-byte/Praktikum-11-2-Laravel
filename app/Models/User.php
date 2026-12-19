@@ -6,13 +6,15 @@ namespace App\Models;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -48,5 +50,17 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => UserRole::class,
         ];
+    }
+
+    // Satu guru/user dapat memiliki banyak materi
+    public function materies(): HasMany
+    {
+        return $this->hasMany(Materi::class);
+    }
+
+    // Satu siswa dapat memiliki banyak nilai
+    public function nilaiSiswas(): HasMany
+    {
+        return $this->hasMany(NilaiSiswa::class);
     }
 }

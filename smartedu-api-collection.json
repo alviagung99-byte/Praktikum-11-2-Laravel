@@ -1,0 +1,635 @@
+{
+  "info": {
+    "name": "SmartEduInclusion REST API",
+    "description": "REST API untuk sistem SmartEduInclusion — mengelola materi pelajaran dan nilai siswa. Dibuat untuk Tugas Praktikum Modul 11.",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string",
+      "description": "Isi dengan access_token dari response login"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Endpoint registrasi, login, profil, dan logout",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Guru\",\n  \"email\": \"budi@smartedu.id\",\n  \"password\": \"password123\",\n  \"role\": \"guru\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Daftarkan akun baru. Role yang tersedia: guru, siswa, staff_tu, orang_tua.\n\n**Response sukses:** 201 Created\n**Email duplikat:** 409 Conflict\n**Data tidak valid:** 422 Unprocessable Content"
+          },
+          "response": [
+            {
+              "name": "201 - Registrasi Berhasil",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Registrasi berhasil\",\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Budi Guru\",\n    \"email\": \"budi@smartedu.id\",\n    \"role\": \"guru\"\n  }\n}"
+            },
+            {
+              "name": "409 - Email Sudah Terdaftar",
+              "status": "Conflict",
+              "code": 409,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Email sudah terdaftar\"\n}"
+            },
+            {
+              "name": "422 - Validasi Gagal",
+              "status": "Unprocessable Content",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"The name field is required.\",\n  \"errors\": {\n    \"name\": [\"The name field is required.\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.access_token) {",
+                  "  pm.collectionVariables.set('token', res.access_token);",
+                  "  console.log('Token tersimpan:', res.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"budi@smartedu.id\",\n  \"password\": \"password123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Login dan dapatkan Bearer Token. Token otomatis tersimpan ke variabel `{{token}}` jika menggunakan script Tests di atas.\n\n**Response sukses:** 200 OK\n**Password salah:** 401 Unauthorized"
+          },
+          "response": [
+            {
+              "name": "200 - Login Berhasil",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Login berhasil\",\n  \"token_type\": \"Bearer\",\n  \"access_token\": \"1|AbCdEfGhIjKlMnOpQrStUvWxYz...\",\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Budi Guru\",\n    \"email\": \"budi@smartedu.id\",\n    \"role\": \"guru\"\n  }\n}"
+            },
+            {
+              "name": "401 - Password Salah",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Email atau password salah\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Me (Profil Saya)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            },
+            "description": "Lihat data profil user yang sedang login.\n\n**Wajib token:** Ya\n**Response sukses:** 200 OK\n**Tanpa token:** 401 Unauthorized"
+          },
+          "response": [
+            {
+              "name": "200 - Data Profil",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"name\": \"Budi Guru\",\n  \"email\": \"budi@smartedu.id\",\n  \"role\": \"guru\"\n}"
+            },
+            {
+              "name": "401 - Tanpa Token",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "logout"]
+            },
+            "description": "Hapus token aktif (logout). Setelah logout token tidak bisa dipakai lagi.\n\n**Wajib token:** Ya\n**Response sukses:** 200 OK"
+          },
+          "response": [
+            {
+              "name": "200 - Logout Berhasil",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Logout berhasil\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Materi",
+      "description": "CRUD materi pelajaran beserta upload cover gambar",
+      "item": [
+        {
+          "name": "Get Semua Materi",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/materies",
+              "host": ["{{base_url}}"],
+              "path": ["api", "materies"]
+            },
+            "description": "Ambil daftar semua materi pelajaran. Endpoint ini **publik**, tidak perlu token."
+          },
+          "response": [
+            {
+              "name": "200 - Daftar Materi",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": 1,\n    \"user_id\": 1,\n    \"judul\": \"Bilangan Bulat\",\n    \"mapel\": \"Matematika\",\n    \"deskripsi\": \"Materi tentang bilangan bulat positif dan negatif.\",\n    \"kelas\": \"VII-A\",\n    \"cover_name\": \"cover-mtk.jpg\",\n    \"created_at\": \"2026-12-19T10:00:00.000000Z\",\n    \"updated_at\": \"2026-12-19T10:00:00.000000Z\",\n    \"cover_url\": \"http://localhost:8000/api/materies/1/cover\",\n    \"user\": {\n      \"id\": 1,\n      \"name\": \"Budi Guru\",\n      \"role\": \"guru\"\n    }\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Detail Materi",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/materies/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "materies", "1"]
+            },
+            "description": "Ambil detail satu materi berdasarkan ID. **Publik**, tidak perlu token.\n\n**Response sukses:** 200 OK\n**Tidak ditemukan:** 404 Not Found"
+          },
+          "response": [
+            {
+              "name": "200 - Detail Materi",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"user_id\": 1,\n  \"judul\": \"Bilangan Bulat\",\n  \"mapel\": \"Matematika\",\n  \"deskripsi\": \"Materi tentang bilangan bulat positif dan negatif.\",\n  \"kelas\": \"VII-A\",\n  \"cover_name\": \"cover-mtk.jpg\",\n  \"created_at\": \"2026-12-19T10:00:00.000000Z\",\n  \"updated_at\": \"2026-12-19T10:00:00.000000Z\",\n  \"cover_url\": \"http://localhost:8000/api/materies/1/cover\"\n}"
+            },
+            {
+              "name": "404 - Materi Tidak Ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Materi tidak ditemukan\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tambah Materi (dengan Cover)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/materies",
+              "host": ["{{base_url}}"],
+              "path": ["api", "materies"]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "judul",     "value": "Bilangan Bulat",                              "type": "text", "description": "Wajib, maks 200 karakter" },
+                { "key": "mapel",     "value": "Matematika",                                   "type": "text", "description": "Wajib, maks 100 karakter" },
+                { "key": "deskripsi", "value": "Materi tentang bilangan bulat positif dan negatif.", "type": "text", "description": "Wajib" },
+                { "key": "kelas",     "value": "VII-A",                                        "type": "text", "description": "Wajib, contoh: VII-A" },
+                { "key": "cover",     "value": "",                                             "type": "file", "description": "Opsional, jpg/jpeg/png/webp, maks 2 MB" }
+              ]
+            },
+            "description": "Tambah materi pelajaran baru. Gunakan **form-data** agar bisa upload cover gambar.\n\n**Wajib token:** Ya\n**Response sukses:** 201 Created\n**Validasi gagal:** 422 (cover > 2MB atau format salah)"
+          },
+          "response": [
+            {
+              "name": "201 - Materi Berhasil Ditambah",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"user_id\": 1,\n  \"judul\": \"Bilangan Bulat\",\n  \"mapel\": \"Matematika\",\n  \"deskripsi\": \"Materi tentang bilangan bulat positif dan negatif.\",\n  \"kelas\": \"VII-A\",\n  \"cover_name\": \"cover-mtk.jpg\",\n  \"created_at\": \"2026-12-19T10:00:00.000000Z\",\n  \"updated_at\": \"2026-12-19T10:00:00.000000Z\",\n  \"cover_url\": \"http://localhost:8000/api/materies/1/cover\"\n}"
+            },
+            {
+              "name": "401 - Tanpa Token",
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            },
+            {
+              "name": "422 - Cover Terlalu Besar",
+              "status": "Unprocessable Content",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Ukuran cover maksimal 2 MB.\",\n  \"errors\": {\n    \"cover\": [\"Ukuran cover maksimal 2 MB.\"]\n  }\n}"
+            },
+            {
+              "name": "422 - Format Cover Salah",
+              "status": "Unprocessable Content",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Format cover harus jpg, jpeg, png, atau webp.\",\n  \"errors\": {\n    \"cover\": [\"Format cover harus jpg, jpeg, png, atau webp.\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ubah Materi (tanpa file — PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/materies/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "materies", "1"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"judul\": \"Bilangan Bulat (Revisi)\",\n  \"kelas\": \"VII-B\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Ubah sebagian data materi **tanpa mengganti file cover**. Gunakan raw JSON.\n\n**Wajib token:** Ya (hanya pemilik materi)\n**Bukan pemilik:** 403 Forbidden"
+          },
+          "response": [
+            {
+              "name": "200 - Materi Berhasil Diubah",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"judul\": \"Bilangan Bulat (Revisi)\",\n  \"mapel\": \"Matematika\",\n  \"deskripsi\": \"Materi tentang bilangan bulat positif dan negatif.\",\n  \"kelas\": \"VII-B\",\n  \"cover_name\": \"cover-mtk.jpg\",\n  \"cover_url\": \"http://localhost:8000/api/materies/1/cover\"\n}"
+            },
+            {
+              "name": "403 - Bukan Pemilik",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Anda tidak memiliki izin untuk mengubah materi ini\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ubah Materi (ganti cover — Method Spoofing)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/materies/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "materies", "1"]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "_method",   "value": "PATCH",             "type": "text", "description": "Method spoofing wajib diisi PATCH" },
+                { "key": "judul",     "value": "Bilangan Bulat v2", "type": "text" },
+                { "key": "cover",     "value": "",                  "type": "file", "description": "File cover baru (jpg/png, maks 2MB)" }
+              ]
+            },
+            "description": "Ubah materi **sekaligus mengganti cover**. Gunakan method **POST** + field `_method=PATCH` (method spoofing) karena PHP tidak membaca file pada request PATCH.\n\n**Wajib token:** Ya (hanya pemilik)"
+          },
+          "response": [
+            {
+              "name": "200 - Cover Berhasil Diganti",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"judul\": \"Bilangan Bulat v2\",\n  \"cover_name\": \"cover-baru.png\",\n  \"cover_url\": \"http://localhost:8000/api/materies/1/cover\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus Cover Materi",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/materies/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "materies", "1"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"remove_cover\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Hapus cover tanpa mengganti dengan yang baru. Kirim `remove_cover: true`.\n\nSetelah berhasil, `cover_url` akan bernilai `null`."
+          },
+          "response": [
+            {
+              "name": "200 - Cover Dihapus",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"judul\": \"Bilangan Bulat\",\n  \"cover_name\": null,\n  \"cover_url\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Buka Cover Materi",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "image/*" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/materies/1/cover",
+              "host": ["{{base_url}}"],
+              "path": ["api", "materies", "1", "cover"]
+            },
+            "description": "Buka/tampilkan gambar cover materi langsung di browser. **Publik**, tidak perlu token.\n\n**Ada cover:** 200 OK (gambar tampil)\n**Tidak ada cover:** 404 Not Found"
+          },
+          "response": [
+            {
+              "name": "200 - Gambar Cover",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "image/jpeg" }],
+              "body": "(binary image data)"
+            },
+            {
+              "name": "404 - Cover Tidak Ada",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Cover tidak ditemukan\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus Materi",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/materies/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "materies", "1"]
+            },
+            "description": "Hapus materi beserta file covernya dari storage.\n\n**Wajib token:** Ya (hanya pemilik)\n**Bukan pemilik:** 403 Forbidden"
+          },
+          "response": [
+            {
+              "name": "200 - Materi Dihapus",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Materi berhasil dihapus\"\n}"
+            },
+            {
+              "name": "403 - Bukan Pemilik",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Anda tidak memiliki izin untuk mengubah materi ini\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nilai Siswa",
+      "description": "CRUD nilai siswa per materi. Semua endpoint wajib login.",
+      "item": [
+        {
+          "name": "Get Semua Nilai",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/nilai",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nilai"]
+            },
+            "description": "Ambil daftar semua nilai siswa beserta relasi materi dan user.\n\n**Wajib token:** Ya"
+          },
+          "response": [
+            {
+              "name": "200 - Daftar Nilai",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": 1,\n    \"materi_id\": 1,\n    \"user_id\": 2,\n    \"nilai\": 85.50,\n    \"keterangan\": \"Sangat baik\",\n    \"created_at\": \"2026-12-19T10:00:00.000000Z\",\n    \"updated_at\": \"2026-12-19T10:00:00.000000Z\",\n    \"materi\": {\n      \"id\": 1,\n      \"judul\": \"Bilangan Bulat\",\n      \"mapel\": \"Matematika\",\n      \"kelas\": \"VII-A\"\n    },\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Andi Siswa\"\n    }\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Get Detail Nilai",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/nilai/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nilai", "1"]
+            },
+            "description": "Ambil detail satu data nilai berdasarkan ID.\n\n**Wajib token:** Ya\n**Tidak ditemukan:** 404 Not Found"
+          },
+          "response": [
+            {
+              "name": "200 - Detail Nilai",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"materi_id\": 1,\n  \"user_id\": 2,\n  \"nilai\": 85.50,\n  \"keterangan\": \"Sangat baik\",\n  \"materi\": { \"id\": 1, \"judul\": \"Bilangan Bulat\", \"mapel\": \"Matematika\", \"kelas\": \"VII-A\" },\n  \"user\": { \"id\": 2, \"name\": \"Andi Siswa\" }\n}"
+            },
+            {
+              "name": "404 - Nilai Tidak Ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Data nilai tidak ditemukan\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Tambah Nilai",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/nilai",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nilai"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"materi_id\": 1,\n  \"user_id\": 2,\n  \"nilai\": 85.50,\n  \"keterangan\": \"Sangat baik\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Input nilai siswa untuk suatu materi.\n\n**Wajib token:** Ya\n**Nilai duplikat (siswa + materi sama):** 409 Conflict\n**Nilai diluar 0–100:** 422 Unprocessable Content"
+          },
+          "response": [
+            {
+              "name": "201 - Nilai Berhasil Ditambah",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"materi_id\": 1,\n  \"user_id\": 2,\n  \"nilai\": 85.50,\n  \"keterangan\": \"Sangat baik\",\n  \"materi\": { \"id\": 1, \"judul\": \"Bilangan Bulat\" },\n  \"user\": { \"id\": 2, \"name\": \"Andi Siswa\" }\n}"
+            },
+            {
+              "name": "409 - Nilai Sudah Ada",
+              "status": "Conflict",
+              "code": 409,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Nilai untuk siswa ini pada materi tersebut sudah ada\"\n}"
+            },
+            {
+              "name": "422 - Nilai Melebihi 100",
+              "status": "Unprocessable Content",
+              "code": 422,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"The nilai field must not be greater than 100.\",\n  \"errors\": {\n    \"nilai\": [\"The nilai field must not be greater than 100.\"]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ubah Nilai",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/nilai/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nilai", "1"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nilai\": 90.00,\n  \"keterangan\": \"Sudah diperbaiki\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Ubah nilai siswa. Hanya guru pemilik materi yang boleh mengubah.\n\n**Wajib token:** Ya (pemilik materi)\n**Bukan pemilik:** 403 Forbidden"
+          },
+          "response": [
+            {
+              "name": "200 - Nilai Diperbarui",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 1,\n  \"nilai\": 90.00,\n  \"keterangan\": \"Sudah diperbaiki\",\n  \"materi\": { \"id\": 1, \"judul\": \"Bilangan Bulat\" },\n  \"user\": { \"id\": 2, \"name\": \"Andi Siswa\" }\n}"
+            },
+            {
+              "name": "403 - Bukan Pemilik Materi",
+              "status": "Forbidden",
+              "code": 403,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Anda tidak memiliki izin untuk mengubah nilai ini\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hapus Nilai",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/nilai/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "nilai", "1"]
+            },
+            "description": "Hapus data nilai siswa.\n\n**Wajib token:** Ya (pemilik materi)\n**Bukan pemilik:** 403 Forbidden"
+          },
+          "response": [
+            {
+              "name": "200 - Nilai Dihapus",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"message\": \"Nilai berhasil dihapus\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
